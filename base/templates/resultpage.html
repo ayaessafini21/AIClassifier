@@ -1,0 +1,256 @@
+{% load custom_filters %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sensitive Data Results</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: white;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .navbar {
+            background-color: #0077b6;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .navbar .logo {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        .navbar .nav-links form {
+            display: inline;
+        }
+        .navbar button {
+            background: #0077b6;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        /* Main content */
+        .main-container {
+            flex: 1;
+            padding: 40px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .results-header h1 {
+            color: #0077b6;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .results-header h2 {
+            color: #555;
+            font-size: 1.3em;
+            font-weight: normal;
+        }
+
+        .sensitive-count {
+            background-color: #ffebee;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+            border-left: 4px solid #f44336;
+        }
+
+        .sensitive-count strong {
+            color: #d32f2f;
+            font-size: 1.1em;
+        }
+
+        .results-table {
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #0077b6;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        tr:hover {
+            background-color: #e3f2fd;
+        }
+
+        .justification {
+            max-width: 300px;
+            line-height: 1.4;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-style: italic;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+            margin: 20px 0;
+        }
+
+        .no-data p {
+            font-size: 1.1em;
+            margin: 0;
+        }
+
+        .back-button {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .back-button a {
+            display: inline-block;
+            background-color: #0077b6;
+            color: white;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .back-button a:hover {
+            background-color: #005f8a;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .main-container {
+                padding: 20px 15px;
+            }
+            
+            th, td {
+                padding: 10px;
+                font-size: 0.9em;
+            }
+            
+            .results-header h1 {
+                font-size: 1.5em;
+            }
+            
+            .results-header h2 {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">Data Sensitivity Scanner</div>
+        <div class="nav-links">
+            <form action="{% url 'main' %}" method="get">
+                <button type="submit">New Scan</button>
+            </form>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit">Sign Out</button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="main-container">
+        <div class="results-content">
+            <div class="results-header">
+                <h1>Sensitive Data Detection Results</h1>
+                {% if table %}
+                    <h2>Table: {{ table.name }}</h2>
+                {% endif %}
+            </div>
+            
+            {% if sensitive_count > 0 %}
+                <div class="sensitive-count">
+                    <strong>Found {{ sensitive_count }} sensitive data entr{{ sensitive_count|pluralize:"y,ies" }}</strong>
+                </div>
+                
+                <div class="results-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Row ID</th>
+                                <th>Column Name</th>
+                                <th>Sensitive Data</th>
+                                <th class="justification">Justification</th>
+                                <th>Detected At</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for data in sensitive_data %}
+                            <tr>
+                                <td>{{ data.row_id }}</td>
+                                <td>{{ data.column_name }}</td>
+                                <td>{{ data.original_text }}</td>
+                                <td class="justification">
+                                    {{ label_descriptions|get_item:data.label }}
+                                </td>
+                                <td>{{ data.detected_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="no-data">
+                    <p>No sensitive data found in the scanned table.</p>
+                </div>
+            {% endif %}
+            
+            <div class="back-button">
+                <a href="{% url 'main' %}">← Back to Main Page</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

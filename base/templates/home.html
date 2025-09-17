@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Info</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: white;
+      color: #333;
+    }
+
+    /* Navbar */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #0077b6; /* nice blue */
+      padding: 1rem 2rem;
+      color: white;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      margin-left: 1.5rem;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 4rem 2rem;
+      max-width: 800px;
+      margin: auto;
+    }
+
+    .hero h1 {
+      font-size: 2.5rem;
+      color: #0077b6;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      margin-top: 1rem;
+      line-height: 1.6;
+      color: #555;
+    }
+
+    /* Images Section */
+    .images {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      padding: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .images img {
+      width: 200px;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      transition: transform 0.3s;
+    }
+
+    .images img:hover {
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav>
+    <div class="logo">IA-CLASS</div>
+    <div class="nav-links">
+      <a href="{% url 'signup' %}">Sign Up</a>
+      <a href="{% url 'login' %}">Sign In</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <h1>Protecting Personal Information</h1>
+    <p>
+      Your privacy matters. Our system ensures that your sensitive data remains safe and never stored.  
+      Enjoy complete peace of mind while interacting with our platform.
+    </p>
+  </section>
+
+  <!-- Images Section -->
+  <section class="images">
+    {% load static %}
+    <img src="{% static 'ai.png' %}" alt="Privacy">
+    <img src="{% static 'database.jpg' %}" alt="Security">
+    <img src="{% static 'security.png' %}" alt="Trust">
+  </section>
+
+</body>
+</html>
